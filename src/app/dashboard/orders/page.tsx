@@ -4,6 +4,7 @@ import { requireVendor } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatNaira } from "@/lib/format";
 import { OrderActions } from "./OrderActions";
+import { orderIsVisible } from "@/lib/orders";
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium",
@@ -22,7 +23,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 function loadOrders(vendorId: string) {
   return prisma.order.findMany({
-    where: { vendorId },
+    where: { vendorId, ...orderIsVisible },
     orderBy: { createdAt: "desc" },
     take: 50,
     include: { items: true },
@@ -40,7 +41,7 @@ function OrderCard({ o }: { o: OrderRow }) {
           </p>
           <p className="text-sm text-muted">
             {dateFormat.format(o.createdAt)} ·{" "}
-            {o.paymentMethod === "ON_DELIVERY" ? "Pay on delivery" : "Pay online"}
+            {o.paymentMethod === "ON_DELIVERY" ? "Pay on delivery" : "Paid online"}
           </p>
         </div>
         <div className="text-right">

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { login, type LoginState } from "./actions";
+import Link from "next/link";
 
 const inputClass =
   "w-full border border-line bg-white px-3 py-2.5 text-base focus:border-chili";
@@ -93,6 +94,12 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+             <p className="text-right text-base">
+          <Link href="/forgot-password" className="text-chili underline">
+            Forgot password?
+          </Link>
+        </p>
 
             {state.error && (
               <p role="alert" className="text-base text-chili">

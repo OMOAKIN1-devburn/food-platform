@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { getSession } from "@/lib/auth";
 import { logout } from "../login/actions";
 import { AutoRefresh } from "./AutoRefresh";
+import { NewOrdersBadge } from "./NewOrdersBadge";
+import { CopyShopLink } from "./CopyShopLink";
 
 async function DashboardHeader() {
   const { vendor, email } = await getSession();
@@ -13,8 +15,19 @@ async function DashboardHeader() {
         <p className="text-sm text-muted">Vendor dashboard</p>
         <p className="font-display text-xl">{vendor?.name ?? "No shop linked"}</p>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-muted">{email}</span>
+        {vendor && (
+          <>
+          <Link
+          href={`/shop/${vendor.slug}`}
+          className={buttonClass("primary", "py-2")}
+          >
+            View my shop
+            </Link>
+            <CopyShopLink slug={vendor.slug} />
+            </>
+          )}
         <form action={logout}>
           <Button type="submit" variant="secondary" className="py-2">
             Log out
@@ -40,10 +53,16 @@ export default function DashboardLayout({
           Overview
         </Link>
         <Link href="/dashboard/orders" className="hover:text-chili">
-          Orders
-        </Link>
+        Orders
+        <Suspense fallback={null}>
+          <NewOrdersBadge />
+          </Suspense>
+          </Link>
         <Link href="/dashboard/menu" className="hover:text-chili">
           Menu
+        </Link>
+        <Link href="/dashboard/settings" className="hover:text-chili">
+        Settings
         </Link>
       </nav>
       <AutoRefresh />

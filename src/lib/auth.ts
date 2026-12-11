@@ -24,3 +24,22 @@ export async function requireVendor() {
   if (!vendor) redirect("/dashboard/no-access");
   return { vendor, email };
 }
+
+// For public pages: the slug of the shop owned by whoever is logged in, or null.
+// Never redirects, so customers are not affected.
+export const getOwnShopSlug = cache(async () => {
+  await connection();
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    const sub = data?.claims?.sub;
+    if (!sub) return null;
+    const vendor = await prisma.vendor.findUnique({
+      where: { authUserId: sub },
+      select: { slug: true },
+    });
+    return vendor?.slug ?? null;
+  } catch {
+    return null;
+  }
+});

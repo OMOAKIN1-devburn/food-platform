@@ -1,16 +1,28 @@
 import { MenuItemRow } from "@/components/menu/MenuItemRow";
 import { requireShop } from "@/lib/shop";
 
-export async function generateMetadata() {
-  const { vendor } = await requireShop();
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { vendor } = await requireShop(slug);
+
   return {
     title: "Menu",
     description: `Browse the full menu from ${vendor.name} and order online.`,
   };
 }
 
-export default async function MenuPage() {
-  const { categories, menuItems } = await requireShop();
+export default async function MenuPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { categories, menuItems } = await requireShop(slug);
+
   const sorted = [...categories].sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (

@@ -92,28 +92,34 @@ export default function CheckoutPage() {
   setErrors(found);
   if (Object.keys(found).length > 0) return;
 
-  setSubmitting(true);
-  try {
-    const result = await placeOrder(values, lines, vendor.slug);
-    if (result.ok) {
-      clear();
-      setPlaced({
-        orderNumber: result.orderNumber,
-        totalKobo: result.totalKobo,
-        paymentMethod: values.paymentMethod,
-      });
-    } else {
-      if (result.errors) setErrors(result.errors);
-      setFormError(
-        result.message ?? "We could not place your order. Please try again.",
-      );
+   setSubmitting(true);
+    let redirecting = false;
+    try {
+      const result = await placeOrder(values, lines, vendor.slug);
+      if (result.ok) {
+        if (result.paymentUrl) {
+          redirecting = true;
+          window.location.href = result.paymentUrl;
+          return;
+        }
+        clear();
+        setPlaced({
+          orderNumber: result.orderNumber,
+          totalKobo: result.totalKobo,
+          paymentMethod: values.paymentMethod,
+        });
+      } else {
+        if (result.errors) setErrors(result.errors);
+        setFormError(
+          result.message ?? "We could not place your order. Please try again.",
+        );
+      }
+    } catch {
+      setFormError("Something went wrong. Check your connection and try again.");
+    } finally {
+      if (!redirecting) setSubmitting(false);
     }
-  } catch {
-    setFormError("Something went wrong. Check your connection and try again.");
-  } finally {
-    setSubmitting(false);
   }
-}
 
   if (!ready) {
     return (
@@ -235,7 +241,10 @@ export default function CheckoutPage() {
                 <span>
                   Pay online
                   <span className="block text-muted">
-                    Card, bank transfer or USSD through Paystack (available in Phase 7).
+                    Card, bank transfer or USSD through Paystack (test mode: no real money).
+                  </span>
+                  <span className="mt-2 block bg-sand p-2 text-sm
+                  text-muted">Demo card: 4084 0840 8408 4081, any future date (e.g. 12/30), CVV 408. No PIN or OTP needed.
                   </span>
                 </span>
               </label>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { requireVendor } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatNaira } from "@/lib/format";
+import { orderIsVisible } from "@/lib/orders";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LAGOS_OFFSET_MS = 60 * 60 * 1000; // Lagos is UTC+1, no daylight saving
@@ -28,20 +29,21 @@ async function Overview() {
   );
 
   const [newCount, todayCount, todaySales, recent] = await Promise.all([
-    prisma.order.count({ where: { vendorId: vendor.id, status: "NEW" } }),
+    prisma.order.count({ where: { vendorId: vendor.id, ...orderIsVisible, status: "NEW" } }),
     prisma.order.count({
-      where: { vendorId: vendor.id, createdAt: { gte: startOfToday } },
+      where: { vendorId: vendor.id, ...orderIsVisible, createdAt: { gte: startOfToday } },
     }),
     prisma.order.aggregate({
       where: {
         vendorId: vendor.id,
+        ...orderIsVisible,
         createdAt: { gte: startOfToday },
         status: { not: "CANCELLED" },
       },
       _sum: { totalKobo: true },
     }),
     prisma.order.findMany({
-      where: { vendorId: vendor.id },
+      where: { vendorId: vendor.id, ...orderIsVisible },
       orderBy: { createdAt: "desc" },
       take: 10,
       select: {

@@ -8,11 +8,14 @@ import {
 } from "@/lib/checkout";
 import { calculateTotals, resolveLines } from "@/lib/pricing";
 import type { CartLine, MenuItem } from "@/lib/types";
+import { headers } from "next/headers";
+import { newReference, startPayment } from "@/lib/payments";
+import { shopPath } from "@/lib/shop-path";
 
 const MAX_QTY = 9999;
 
 export type PlaceOrderResult =
-  | { ok: true; orderNumber: number; totalKobo: number }
+  | { ok: true; orderNumber: number; totalKobo: number; paymentUrl?: string }
   | { ok: false; message?: string; errors?: CheckoutErrors };
 
 export async function placeOrder(
@@ -121,8 +124,45 @@ export async function placeOrder(
           })),
         },
       },
-      select: { orderNumber: true, totalKobo: true },
+      select: { id: true, orderNumber: true, totalKobo: true },
     });
+    if (clean.paymentMethod !== "pay_on_delivery") {
+      try {
+        const reference = newReference(order.orderNumber);
+        await prisma.payment.create({
+          data: { reference, orderId: order.id, amountKobo: order.totalKobo },
+        });
+
+        const h = await headers();
+        const host =
+          h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+        const proto =
+          h.get("x-forwarded-proto") ??
+          (host.startsWith("localhost") ? "http" : "https");
+
+        const paymentUrl = await startPayment({
+          reference,
+          email: clean.email.trim() || `order-${order.orderNumber}@example.com`,
+          amountKobo: Number(order.totalKobo),
+          callbackUrl: `${proto}://${host}${shopPath(vendor.slug, "/payment")}`,
+          orderNumber: order.orderNumber,
+        });
+        return {
+          ok: true,
+          orderNumber: order.orderNumber,
+          totalKobo: Number(order.totalKobo),
+          paymentUrl,
+        };
+      } catch (error) {
+        console.error("could not start payment", error);
+        await prisma.order.delete({ where: { id: order.id } }).catch(() => {});
+        return {
+          ok: false,
+          message:
+            "We could not start the payment. Please try again or choose pay on delivery.",
+        };
+      }
+    }
 
     return {
       ok: true,
