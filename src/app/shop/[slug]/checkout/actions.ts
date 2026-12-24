@@ -46,6 +46,9 @@ export async function placeOrder(
       ) as CheckoutInput["paymentMethod"],
     };
     const errors = validateCheckout(clean, vendor.payOnDeliveryEnabled);
+    if (Object.keys(errors).length > 0) {
+      return { ok: false, errors };
+    }
     // Stop order flooding: per visitor, and per shop across all visitors
     const ip = await getClientIp();
     if (
