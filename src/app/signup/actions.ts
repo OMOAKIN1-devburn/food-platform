@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_SHOP_SLUG } from "@/lib/shop";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 export type SignupState = { error?: string; shopName?: string; email?: string };
 
@@ -48,6 +49,18 @@ export async function signup(
   }
   if (password.length < 8) {
     return { error: "Password must be at least 8 characters.", ...keep };
+  }
+  if (email.length > 254 || password.length > 72) {
+    return { error: "Email or password is too long.", ...keep };
+  }
+
+  const ip = await getClientIp();
+  if (!(await rateLimit(`signup:${ip}`, 3, 60 * 60))) {
+    return {
+      error:
+        "Too many new shops from this network. Please try again in an hour.",
+      ...keep,
+    };
   }
 
   const supabase = await createClient();

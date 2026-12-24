@@ -31,7 +31,7 @@ export function validateCheckout(
   if (!PHONE.test(phone)) {
     errors.phone = "Enter a valid Nigerian phone number, e.g. 08031234567.";
   }
-  if (email && !EMAIL.test(email)) {
+  if (email && (email.length > 254 || !EMAIL.test(email))) {
     errors.email = "Enter a valid email address or leave it empty.";
   }
   if (address.length < 10 || address.length > 250) {

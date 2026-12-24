@@ -8,7 +8,7 @@ import {
 } from "@/lib/checkout";
 import { calculateTotals, resolveLines } from "@/lib/pricing";
 import type { CartLine, MenuItem } from "@/lib/types";
-import { headers } from "next/headers";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { newReference, startPayment } from "@/lib/payments";
 import { shopPath } from "@/lib/shop-path";
 
@@ -46,8 +46,18 @@ export async function placeOrder(
       ) as CheckoutInput["paymentMethod"],
     };
     const errors = validateCheckout(clean, vendor.payOnDeliveryEnabled);
-    if (Object.keys(errors).length > 0) return { ok: false, errors };
-
+    // Stop order flooding: per visitor, and per shop across all visitors
+    const ip = await getClientIp();
+    if (
+      !(await rateLimit(`order-ip:${ip}`, 30, 15 * 60)) ||
+      !(await rateLimit(`order-shop:${vendor.id}`, 300, 60 * 60))
+    ) {
+      return {
+        ok: false,
+        message:
+          "Too many orders right now. Please wait a few minutes and try again.",
+      };
+    }
     // Only ids and whole-number quantities are trusted from the cart
     const merged = new Map<string, number>();
     for (const line of Array.isArray(rawLines) ? rawLines : []) {
@@ -64,6 +74,10 @@ export async function placeOrder(
         Math.min((merged.get(line.itemId) ?? 0) + line.quantity, MAX_QTY),
       );
     }
+    if (merged.size > 200) {
+      return { ok: false, message: "Your cart has too many different items." };
+    }
+
     const lines: CartLine[] = [...merged].map(([itemId, quantity]) => ({
       itemId,
       quantity,
@@ -133,18 +147,13 @@ export async function placeOrder(
           data: { reference, orderId: order.id, amountKobo: order.totalKobo },
         });
 
-        const h = await headers();
-        const host =
-          h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-        const proto =
-          h.get("x-forwarded-proto") ??
-          (host.startsWith("localhost") ? "http" : "https");
+        const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
 
         const paymentUrl = await startPayment({
           reference,
           email: clean.email.trim() || `order-${order.orderNumber}@example.com`,
           amountKobo: Number(order.totalKobo),
-          callbackUrl: `${proto}://${host}${shopPath(vendor.slug, "/payment")}`,
+          callbackUrl: `${siteUrl}${shopPath(vendor.slug, "/payment")}`,
           orderNumber: order.orderNumber,
         });
         return {

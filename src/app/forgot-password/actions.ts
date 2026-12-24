@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export type ForgotState = {
@@ -18,15 +18,23 @@ export async function requestReset(
     return { error: "Enter your email address.", email };
   }
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto =
-    h.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") ? "http" : "https");
+  const ip = await getClientIp();
+  if (!(await rateLimit(`reset-ip:${ip}`, 5, 60 * 60))) {
+    return {
+      error: "Too many requests. Please wait an hour and try again.",
+      email,
+    };
+  }
+  // Same email asked too often: say "sent" but don't send (stops inbox flooding)
+  if (!(await rateLimit(`reset-email:${email.toLowerCase()}`, 3, 60 * 60))) {
+    return { sent: true, email };
+  }
+
+  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${proto}://${host}/auth/confirm?next=/reset-password`,
+    redirectTo: `${siteUrl}/auth/confirm?next=/reset-password`,
   });
 
   if (error) {

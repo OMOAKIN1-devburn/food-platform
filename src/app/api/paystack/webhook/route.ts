@@ -20,7 +20,10 @@ export async function POST(request: Request) {
 
   if (event.event === "charge.success" && event.data?.reference) {
     try {
-      await settlePayment(event.data.reference, "webhook");
+      const result = await settlePayment(event.data.reference, "webhook");
+      if (result.state === "pending") {
+        return new Response("Try again", { status: 500 });
+      }
     } catch (error) {
       console.error("webhook failed", error);
       // An error tells Paystack to send it again later.

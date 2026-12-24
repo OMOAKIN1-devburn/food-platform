@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 
 const PAYSTACK = "https://api.paystack.co";
@@ -17,7 +17,10 @@ export function isValidSignature(rawBody: string, signature: string) {
   const expected = createHmac("sha512", secretKey())
     .update(rawBody)
     .digest("hex");
-  return expected.length === signature.length && expected === signature;
+  return (
+    expected.length === signature.length &&
+    timingSafeEqual(Buffer.from(expected), Buffer.from(signature))
+  );
 }
 
 // Ask Paystack for a payment page. Returns the page address.
