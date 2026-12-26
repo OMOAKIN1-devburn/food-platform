@@ -11,6 +11,7 @@ import type { CartLine, MenuItem } from "@/lib/types";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { newReference, startPayment } from "@/lib/payments";
 import { shopPath } from "@/lib/shop-path";
+import { sendNewOrderEmail } from "@/lib/order-email";
 
 const MAX_QTY = 9999;
 
@@ -176,6 +177,7 @@ export async function placeOrder(
       }
     }
 
+    await sendNewOrderEmail(order.id);
     return {
       ok: true,
       orderNumber: order.orderNumber,

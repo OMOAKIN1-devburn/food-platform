@@ -37,3 +37,10 @@
     @apply outline-2 outline-offset-2 outline-chili;
   }
 }
+
+/* Phone in "Desktop site" mode */
+@media (pointer: coarse) and (orientation: portrait) and (min-width: 900px) and (max-width: 1100px) {
+  html {
+    font-size: 137.5%;
+  }
+}

@@ -13,6 +13,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const { vendor } = await requireShop(slug);
   return {
+    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+    openGraph: {
+      type: "website",
+      images: vendor.heroImage ? [vendor.heroImage] : [],
+    },
     title: {
       default: `${vendor.name} | Order food online`,
       template: `%s | ${vendor.name}`,
@@ -34,7 +39,7 @@ export default async function ShopLayout({
       </Suspense>
       <Header />
       {children}
-      <Footer />
+      <Footer slug={slug} />
       <Suspense fallback={null}>
         <CartBar />
       </Suspense>

@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { sendNewOrderEmail } from "@/lib/order-email";
 
 const PAYSTACK = "https://api.paystack.co";
 
@@ -148,18 +149,21 @@ export async function settlePayment(
       });
       return { state: "failed", ...info };
     }
+    let firstTime = false;
     await prisma.$transaction(async (db) => {
       const changed = await db.payment.updateMany({
         where: { reference, status: { not: "PAID" } },
         data: { status: "PAID", paidAt: new Date() },
       });
       if (changed.count === 1) {
+        firstTime = true;
         await db.order.update({
           where: { id: payment.orderId },
           data: { paymentStatus: "PAID" },
         });
       }
     });
+    if (firstTime) await sendNewOrderEmail(payment.orderId);
     return { state: "paid", ...info };
   }
 
