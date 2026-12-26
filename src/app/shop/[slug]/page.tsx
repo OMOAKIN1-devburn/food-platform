@@ -76,7 +76,7 @@ export default async function Home({
 
       <section className="mx-auto max-w-5xl px-5 py-14">
         <h2 className="text-2xl md:text-3xl">Browse by category</h2>
-        <AutoScrollRow className="-mx-5 mt-6 flex gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
+        <AutoScrollRow className="category-row -mx-5 mt-6 flex gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
           {sorted.map((c) => {
             const image = menuItems.find((i) => i.categoryId === c.id && i.image)?.image ?? null;
             return (
@@ -116,7 +116,7 @@ export default async function Home({
               Full menu <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
-          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3">
+          <ul className="popular-grid mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3">
             {popular.map((item) => (
               <FeaturedItem key={item.id} item={item} />
             ))}

@@ -6,7 +6,7 @@ export function AutoScrollRow({ children, className }: { children: ReactNode; cl
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el) return;
     let frame = 0, last = 0, pos = el.scrollLeft, dir = 1, pausedUntil = 0;
     const pause = () => { pausedUntil = performance.now() + 3000; };
     const step = (time: number) => {
