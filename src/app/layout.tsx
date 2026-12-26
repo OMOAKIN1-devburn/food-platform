@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { BackToTop } from "@/components/ui/BackToTop";
+import { KeepPage } from "@/components/ui/KeepPage";
 import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/fraunces";
@@ -19,6 +21,8 @@ export default function RootLayout({
     <html lang="en">
       <body className="flex min-h-screen flex-col">
         <Suspense fallback={null}>{children}</Suspense>
+        <BackToTop />
+        <Suspense fallback={null}><KeepPage /></Suspense>
       </body>
     </html>
   );

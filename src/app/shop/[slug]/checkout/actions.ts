@@ -119,9 +119,16 @@ export async function placeOrder(
       vendor.serviceFeeKobo,
     );
 
+    const counter = await prisma.vendor.update({
+      where: { id: vendor.id },
+      data: { lastOrderNumber: { increment: 1 } },
+      select: { lastOrderNumber: true },
+    });
+
     const order = await prisma.order.create({
       data: {
         vendorId: vendor.id,
+        orderNumber: counter.lastOrderNumber,
         customerName: clean.fullName.trim(),
         phone: clean.phone.replace(/[\s-]/g, ""),
         email: clean.email.trim() || null,

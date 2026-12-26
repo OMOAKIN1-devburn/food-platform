@@ -53,6 +53,7 @@ model Vendor {
   menuItems       MenuItem[]
   orders          Order[]
   createdAt       DateTime   @default(now())
+  lastOrderNumber Int @default(0)
 }
 
 model Category {
@@ -83,7 +84,7 @@ model MenuItem {
 
 model Order {
   id              String        @id @default(cuid())
-  orderNumber     Int           @unique @default(autoincrement())
+  orderNumber     Int           @default(autoincrement())
   vendorId        String
   vendor          Vendor        @relation(fields: [vendorId], references: [id])
   customerName    String
@@ -104,6 +105,7 @@ model Order {
   updatedAt       DateTime      @updatedAt
 
   @@index([vendorId, status, createdAt])
+  @@index([vendorId, orderNumber])
 }
 
 model OrderItem {

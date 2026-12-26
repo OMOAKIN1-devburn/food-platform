@@ -1,7 +1,7 @@
 import { AutoScrollRow } from "@/components/menu/AutoScrollRow";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, MessageCircle, Truck } from "lucide-react";
+import { ArrowRight, Bike, Clock, CreditCard, MapPin, MessageCircle, Truck, UtensilsCrossed } from "lucide-react";
 import { requireShop } from "@/lib/shop";
 import { formatNaira } from "@/lib/format";
 import { FeaturedItem } from "@/components/menu/FeaturedItem";
@@ -127,47 +127,48 @@ export default async function Home({
       <section className="border-t border-line bg-sand">
         <div className="mx-auto max-w-5xl px-5 py-14">
           <h2 className="text-2xl md:text-3xl">How ordering works</h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {steps.map((s, i) => (
+          <ol className="mt-8 grid gap-10 text-center md:grid-cols-3">
+            {steps.map((s, i) => {
+              const Icon = [UtensilsCrossed, CreditCard, Bike][i];
+              return (
               <li key={s.title}>
-                <span className="font-display text-5xl text-chili">
-                  {String(i + 1).padStart(2, "0")}
+                <span className="mx-auto grid size-28 place-items-center rounded-full bg-chili/10">
+                <Icon className="size-12 text-chili" aria-hidden />
                 </span>
-                <h3 className="mt-2 text-xl">{s.title}</h3>
-                <p className="mt-1 text-base text-muted">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section>
-        <div className="mx-auto grid max-w-5xl gap-8 px-5 py-14 md:grid-cols-2">
-          <div>
-            <h2 className="text-2xl md:text-3xl">Delivery and contact</h2>
-            <p className="mt-3 max-w-sm text-muted">
-              Order online, pay online or on delivery, and we bring it to your door.
-            </p>
-            <a href={`https://wa.me/${vendor.whatsapp}`} className={buttonClass("primary", "mt-6")}>
-              <MessageCircle className="size-4" aria-hidden /> Message us on WhatsApp
-            </a>
-          </div>
-          <ul className="space-y-4 text-base">
-            <li className="flex items-start gap-3">
-              <Truck className="mt-0.5 size-5 text-chili" aria-hidden />
-              Delivery fee: {formatNaira(vendor.deliveryFeeKobo)}
-            </li>
-            <li className="flex items-start gap-3">
-              <Clock className="mt-0.5 size-5 text-chili" aria-hidden />
-              {vendor.hours}
-            </li>
-            <li className="flex items-start gap-3">
-              <MapPin className="mt-0.5 size-5 text-chili" aria-hidden />
-              {vendor.address}
-            </li>
-          </ul>
-        </div>
-      </section>
-    </main>
-  );
-}
+                <h3 className="mt-4 text-xl">{i + 1}. {s.title}</h3>
+                <p className="mx-auto mt-1 max-w-xs text-base text-muted">{s.text}</p></li>
+                );
+                })}
+                </ol>
+                </div>
+                </section>
+                <section>
+                  <div className="mx-auto grid max-w-5xl gap-8 px-5 py-14 md:grid-cols-2">
+                    <div>
+                      <h2 className="text-2xl md:text-3xl">Delivery and contact</h2>
+                      <p className="mt-3 max-w-sm text-muted">
+                        Order online, pay online or on delivery, and we bring it to your door.
+                        </p>
+                        <a href={`https://wa.me/${vendor.whatsapp}`} className={buttonClass("primary", "mt-6")}>
+                        <MessageCircle className="size-4" aria-hidden /> Message us on WhatsApp
+                        </a>
+                        </div>
+                        <ul className="space-y-4 text-base">
+                          <li className="flex items-start gap-3">
+                            <Truck className="mt-0.5 size-5 text-chili" aria-hidden />
+                            Delivery fee: {formatNaira(vendor.deliveryFeeKobo)}
+                            </li>
+                            <li className="flex items-start gap-3">
+                              <Clock className="mt-0.5 size-5 text-chili" aria-hidden />
+                              {vendor.hours}
+                              </li>
+                              <li className="flex items-start gap-3">
+                                <MapPin className="mt-0.5 size-5 text-chili" aria-hidden />
+                                {vendor.address}
+                                </li>
+                                </ul>
+                                </div>
+                                </section>
+                                </main>
+                                );
+                              }
