@@ -6,6 +6,7 @@ import { requireShop } from "@/lib/shop";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartBar } from "@/components/cart/CartBar";
+import { LegalLinks } from "@/components/legal/LegalPage";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -13,6 +14,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const { vendor } = await requireShop(slug);
   return {
+    alternates: { canonical: `/shop/${slug}` },
+    robots: slug === "akin-kitchen" ? undefined : { index: false },
     metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
     openGraph: {
       type: "website",
@@ -40,6 +43,7 @@ export default async function ShopLayout({
       <Header />
       {children}
       <Footer slug={slug} />
+      <LegalLinks />
       <Suspense fallback={null}>
         <CartBar />
       </Suspense>

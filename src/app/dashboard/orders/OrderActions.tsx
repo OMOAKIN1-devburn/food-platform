@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { deleteOrder, updateOrderStatus } from "./actions";
 
@@ -20,8 +20,9 @@ export function OrderActions({
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
-  const step = STEP[status];
-   if (status === "DELIVERED" || status === "CANCELLED") {
+  const [shown, setShown] = useOptimistic(status);
+  const step = STEP[shown];
+   if (shown === "DELIVERED" || shown === "CANCELLED") {
     return (
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button
@@ -38,7 +39,7 @@ export function OrderActions({
             });
           }}
         >
-          {pending ? "Deleting..." : "Delete order"}
+          {pending && shown === status ? "Deleting..." : "Delete order"}
         </Button>
         {error && <p className="text-base text-chili">{error}</p>}
       </div>
@@ -49,6 +50,7 @@ export function OrderActions({
   function change(next: string) {
     setError("");
     startTransition(async () => {
+      setShown(next);
       const result = await updateOrderStatus(orderId, next);
       if (!result.ok) setError(result.message ?? "Something went wrong.");
     });
@@ -62,7 +64,7 @@ export function OrderActions({
         disabled={pending}
         onClick={() => change(step.next)}
       >
-        {pending ? "Saving..." : step.label}
+        {step.label}
       </Button>
       <Button
         type="button"

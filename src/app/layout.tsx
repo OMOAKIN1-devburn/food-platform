@@ -7,6 +7,7 @@ import "@fontsource-variable/fraunces";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
   title: { default: "Food Platform Demo", template: "%s | Food Platform" },
   description:
     "Try the food ordering platform. Set up your own demo kitchen in a minute.",

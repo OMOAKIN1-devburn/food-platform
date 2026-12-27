@@ -22,7 +22,7 @@ export async function getShop(
 ): Promise<Shop | null> {
   "use cache";
   cacheTag(`shop:${slug}`);
-  cacheLife("minutes");
+  cacheLife("hours");
 
   let v;
   try {

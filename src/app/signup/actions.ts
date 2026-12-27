@@ -111,7 +111,7 @@ export async function signup(
           address: "Your address, Lagos",
           hours: "9:00 am to 9:00 pm, daily",
           isOpen: true,
-          deliveryFeeKobo: template.deliveryFeeKobo,
+          deliveryFeeKobo: 100000,
           serviceFeeKobo: template.serviceFeeKobo,
           payOnDeliveryEnabled: true,
           authUserId: userId,
@@ -119,14 +119,17 @@ export async function signup(
       });
 
       // Ids are unique across all shops, so every copy gets a new id
-      const categoryIds = new Map<string, string>();
-      for (const c of template.categories) {
-        const created = await tx.category.create({
-          data: { vendorId: vendor.id, name: c.name, sortOrder: c.sortOrder },
-          select: { id: true },
-        });
-        categoryIds.set(c.id, created.id);
-      }
+      const categoryIds = new Map(
+        template.categories.map((c) => [c.id, crypto.randomUUID()]),
+      );
+      await tx.category.createMany({
+        data: template.categories.map((c) => ({
+          id: categoryIds.get(c.id)!,
+          vendorId: vendor.id,
+          name: c.name,
+          sortOrder: c.sortOrder,
+        })),
+      });
 
       await tx.menuItem.createMany({
         data: template.menuItems.map((i) => ({

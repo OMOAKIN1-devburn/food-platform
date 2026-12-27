@@ -24,7 +24,7 @@ export async function Footer({ slug }: { slug?: string }) {
             <MapPin className="size-4 text-turmeric" aria-hidden /> {vendor.address}
           </li>
         </ul>
-        <p className="text-xs text-cream/50 md:col-span-2">Demo vendor with sample menu data.</p>
+        <p className="text-xs text-cream/50 md:col-span-2 pb-20">Demo shop. Prices and photos are examples.</p>
       </div>
     </footer>
   );

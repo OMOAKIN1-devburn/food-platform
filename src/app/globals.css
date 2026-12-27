@@ -54,3 +54,48 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s,
+    box-shadow 0.2s,
+    color 0.2s,
+    background-color 0.2s;
+}
+button:active:not(:disabled),
+a:active {
+  transform: scale(0.95);
+}
+/* main orange buttons: glow */
+button.bg-chili:active,
+a.bg-chili:active {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--color-chili) 35%, transparent),
+    0 0 24px var(--color-chili);
+}
+/* other buttons: soft ring */
+button:not(.bg-chili):not(:disabled):active {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-chili) 25%, transparent);
+}
+/* dashboard menu: dips and turns orange */
+nav a:active {
+  color: var(--color-chili);
+  transform: translateY(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 900px) {
+  .legal-links {
+    font-size: 1.25rem;
+  }
+  .legal-page {
+    zoom: 1.2;
+  }
+}

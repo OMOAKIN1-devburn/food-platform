@@ -6,6 +6,7 @@ import { logout } from "../login/actions";
 import { AutoRefresh } from "./AutoRefresh";
 import { NewOrdersBadge } from "./NewOrdersBadge";
 import { CopyShopLink } from "./CopyShopLink";
+import { LegalLinks } from "@/components/legal/LegalPage";
 
 async function DashboardHeader() {
   const { vendor, email } = await getSession();
@@ -45,7 +46,7 @@ export default function DashboardLayout({
 }) {
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">
-      <Suspense fallback={<p className="text-base text-muted">Loading...</p>}>
+      <Suspense fallback={<div className="h-16 animate-pulse bg-line" />}>
         <DashboardHeader />
       </Suspense>
       <nav className="mt-4 flex gap-5 text-base font-medium">
@@ -67,6 +68,7 @@ export default function DashboardLayout({
       </nav>
       <AutoRefresh />
       <div className="mt-6">{children}</div>
+      <LegalLinks />
     </div>
   );
 }

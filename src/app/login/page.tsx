@@ -6,6 +6,8 @@ import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { login, type LoginState } from "./actions";
 import Link from "next/link";
+import hero from "../../../public/images/hero.jpg";
+import { LegalLinks } from "@/components/legal/LegalPage";
 
 const inputClass =
   "w-full border border-line bg-white px-3 py-2.5 text-base focus:border-chili";
@@ -22,7 +24,8 @@ export default function LoginPage() {
       <div className="grid overflow-hidden border border-line bg-white shadow-sm md:grid-cols-2">
         <div className="relative min-h-52 md:min-h-[460px]">
           <Image
-            src="/images/hero.jpg"
+            src={hero}
+            placeholder="blur"
             alt=""
             fill
             priority
@@ -111,6 +114,7 @@ export default function LoginPage() {
               {pending ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+          <LegalLinks />
         </div>
       </div>
     </main>
