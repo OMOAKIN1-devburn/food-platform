@@ -50,7 +50,7 @@ export default function SignupPage() {
               id="email"
               name="email"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               required
               defaultValue={state.email ?? ""}
               className={inputClass}

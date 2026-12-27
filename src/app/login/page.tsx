@@ -59,7 +59,7 @@ export default function LoginPage() {
                 id="email"
                 name="email"
                 type="email"
-                autoComplete="email"
+                autoComplete="username"
                 defaultValue={state.email ?? ""}
                 required
                 className={`${inputClass} mt-1`}

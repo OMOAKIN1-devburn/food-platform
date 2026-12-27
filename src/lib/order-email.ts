@@ -14,6 +14,7 @@ export async function sendNewOrderEmail(orderId: string) {
         orderNumber: true,
         totalKobo: true,
         email: true,
+        items: { select: { nameSnapshot: true, quantity: true } },
         vendor: { select: { name: true, authUserId: true } },
       },
     });
@@ -29,13 +30,16 @@ export async function sendNewOrderEmail(orderId: string) {
     });
     const from = `KitchenLink <${user}>`;
     const total = formatNaira(Number(order.totalKobo));
+    const items = order.items
+      .map((i) => `${i.quantity} x ${i.nameSnapshot}`)
+      .join("\n");
 
     if (order.email) {
       await mail.sendMail({
         from,
         to: order.email,
         subject: `Order #${order.orderNumber} received`,
-        text: `Your order of ${total} has been sent to ${order.vendor.name}.`,
+        text: `Thank you for your order.\n\nShop: ${order.vendor.name}\nOrder number: #${order.orderNumber}\n${items}\nTotal: ${total}\n\nYou got this email because this address was entered at checkout on KitchenLink.`,
       });
     }
 
@@ -47,8 +51,8 @@ export async function sendNewOrderEmail(orderId: string) {
         await mail.sendMail({
           from,
           to,
-          subject: `New order #${order.orderNumber}`,
-          text: `${order.vendor.name} has a new order: ${total}.\n\n${process.env.SITE_URL}/dashboard/orders`,
+          subject: `${order.vendor.name}: order #${order.orderNumber}`,
+          text: `Hello,\n\nA customer placed an order at ${order.vendor.name}.\n\n${items}\nTotal: ${total}\n\nSign in to your KitchenLink dashboard to view it.`,
         });
       }
     }
