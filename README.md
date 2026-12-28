@@ -3,6 +3,7 @@
 Online food ordering for restaurants. Each restaurant gets its own shop link, menu, dashboard and orders.
 
 **Live demo:** https://kitchenlink-ng.netlify.app
+
 **Status:** demo. Payments run in Paystack test mode, so no real money is taken.
 
 ## Features
