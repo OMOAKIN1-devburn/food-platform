@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KitchenLink
 
-## Getting Started
+Online food ordering for restaurants. Each restaurant gets its own shop link, menu, dashboard and orders.
 
-First, run the development server:
+**Live demo:** https://kitchenlink-ng.netlify.app
+**Status:** demo. Payments run in Paystack test mode, so no real money is taken.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Customer menu, saved cart and checkout
+- Pay online (test) or on delivery
+- Vendor sign-up and login, password reset
+- Dashboard: orders, status updates, menu editor, photo upload, settings
+- Order numbers per shop and order emails
+- Server-side pricing and rate limits
+- Privacy, terms and refund pages
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 16, TypeScript, Tailwind 4, Supabase, Prisma 7, Paystack, Nodemailer (Gmail SMTP), Netlify.
 
-## Learn More
+## Run locally
 
-To learn more about Next.js, take a look at the following resources:
+1. `npm install`
+2. Create `.env` with your Supabase, database and Paystack test keys, plus `SITE_URL=http://localhost:3000`, `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
+3. `npx prisma generate --config prisma7.config.ts`
+4. `npm run dev` (or `npm run build` then `npm start`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Never commit `.env`. If your laptop uses the live database, changes there affect the live site.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo test card
 
-## Deploy on Vercel
+4084 0840 8408 4081, any future expiry, CVV 408.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Owner
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Olamide Akinola, Lagos, Nigeria
+haroldburn03@gmail.com | +234 816 694 0771
